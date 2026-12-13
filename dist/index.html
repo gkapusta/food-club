@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fcf8ef">
+  <meta name="description" content="Practise Unit 4 English food words with pictures, letter games and meal questions.">
+  <title>Food Club · Unit 4 English</title>
+  <link rel="icon" href="assets/lemon.webp">
+  <link rel="stylesheet" href="style.css">
+  <script src="questions.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" id="home-link" href="#home">
+        <span class="brand-mark" aria-hidden="true"><img src="assets/lemon.webp" alt=""></span>
+        <span>Food Club<span class="brand-dot">.</span></span>
+      </a>
+      <div class="header-actions">
+        <button type="button" class="button button-outline" id="bank-button"><span class="book-icon" aria-hidden="true"></span> Word bank</button>
+        <span class="star-badge" id="star-badge" title="Stars earned for answers without hints"><span aria-hidden="true">★</span> <b id="stars">0</b><span class="sr-only"> stars earned</span></span>
+      </div>
+    </div>
+  </header>
+  <main class="shell" id="main">
+    <section id="home">
+      <div class="hero">
+        <div class="hero-copy">
+          <div class="hero-label"><span></span> Unit 4 · English practice</div>
+          <h1 id="home-title" tabindex="-1">What’s<br> cooking<span>?</span></h1>
+          <p>Play with food words and write about your favourite meals.</p>
+          <div class="hero-actions">
+            <button type="button" class="button button-primary" id="mixed-button"><span class="play-icon" aria-hidden="true"></span><span id="mixed-label">Start mixed test</span></button>
+            <span id="mixed-count" class="hero-count">16 questions</span>
+          </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="art-dots"></div>
+          <div class="plate"></div>
+          <span class="spark spark-one">✦</span><span class="spark spark-two">✦</span><span class="spark spark-three">✧</span>
+          <img class="hero-popcorn" src="assets/popcorn.webp" alt="">
+          <img class="hero-pizza" src="assets/pizza.webp" alt="">
+          <img class="hero-lemon" src="assets/lemon.webp" alt="">
+          <img class="hero-lollipop" src="assets/lollipop.webp" alt="">
+        </div>
+      </div>
+      <section class="mode-section" aria-labelledby="mode-title">
+        <div class="section-heading">
+          <h2 id="mode-title">Pick a game</h2>
+          <span>Practise one skill at a time</span>
+        </div>
+        <div id="modes" class="mode-grid"></div>
+      </section>
+    </section>
+    <section id="game" class="game-view" hidden></section>
+  </main>
+  <dialog id="word-bank" aria-labelledby="word-bank-title">
+    <div class="dialog-header">
+      <div><p class="label-text">Unit 4</p><h2 id="word-bank-title">Word bank</h2></div>
+      <button type="button" class="button button-outline close-button" id="close-bank" aria-label="Close word bank">×</button>
+    </div>
+    <div id="bank-content" class="bank-content"></div>
+  </dialog>
+  <noscript><p class="shell">Turn on JavaScript in your browser to play Food Club.</p></noscript>
+</body>
+</html>
