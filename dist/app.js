@@ -109,11 +109,12 @@ function question() {
 }
 
 function directions(q) {
+  const vocabulary = vocabularyClues[q.word];
   switch (q.type) {
     case "picture": return ["What food is this?", "Tap the right word."];
     case "mix": return ["Put the letters in order", "Tap a letter to move it. Tap it again to take it back."];
-    case "guess": return ["Guess the food word", "Tap letters or type them on your keyboard."];
-    case "spell": return ["Write the food word", "Look at the picture. Type the word in English."];
+    case "guess": return [`Guess the ${vocabulary?.category ?? "food"} word`, "Tap letters or type them on your keyboard."];
+    case "spell": return [`Write the ${vocabulary?.category ?? "food"} word`, vocabulary ? "Read the clue. Type the word in English." : "Look at the picture. Type the word in English."];
     case "listen": return ["Listen, then spell it", "Tap Play word. Listen carefully, then type what you hear."];
     case "taste": return ["How does it taste?", "Think of the taste from your book."];
     case "odd": return [`Which food is not ${q.taste}?`, "Tap the food with a different taste."];
@@ -132,7 +133,7 @@ function renderQuestion() {
   const mode = modeFor(q.type);
   const [title, directionsText] = directions(q);
   const note = ["meal", "reply", "ask", "preference"].includes(q.type);
-  const clue = q.type === "listen" ? audioClue(q) : note ? mealNote(q) : q.word ? foodClue(q) : "";
+  const clue = q.type === "listen" ? audioClue(q) : note ? mealNote(q) : q.word ? wordClue(q.word) : "";
   game.innerHTML = `
     <div class="game-top">
       <button type="button" class="button button-outline" data-action="home">All games</button>
@@ -160,13 +161,21 @@ function renderQuestion() {
   focusTop($("#game-title"));
 }
 
-function foodClue(q) {
-  return `<div class="food-clue" role="img" aria-label="${escapeHtml(foods[q.word].clue)}">${foodImage(q.word)}</div>`;
+function wordClue(word) {
+  const vocabulary = vocabularyClues[word];
+  if (vocabulary) {
+    return `<figure class="vocabulary-clue">
+      <div class="food-clue">${foodImage(vocabulary.example)}</div>
+      <figcaption>${vocabulary.clue}</figcaption>
+    </figure>`;
+  }
+  return `<div class="food-clue" role="img" aria-label="${escapeHtml(foods[word].clue)}">${foodImage(word)}</div>`;
 }
 
 function audioClue(q) {
+  const file = foods[q.word]?.image ?? q.word;
   return `<div class="audio-clue theme-mint">
-    <audio id="word-audio" preload="auto" src="assets/audio/${foods[q.word].image}.wav"></audio>
+    <audio id="word-audio" preload="auto" src="assets/audio/${file}.wav"></audio>
     <button type="button" class="button audio-button" data-action="play-word">${icon("listen")} Play word</button>
     <p id="audio-status" role="status"></p>
   </div>`;
@@ -247,14 +256,14 @@ function writingMarkup(q, draft, locked) {
   const singleWord = spellingTypes.includes(q.type);
   const attributes = `id="writing" class="answer-field${singleWord ? "" : " sentence-field"}" spellcheck="false"
     autocomplete="off" autocorrect="off" autocapitalize="off" aria-describedby="hint-box"
-    placeholder="${singleWord ? "Type the food word" : "Type your sentence"}" ${locked ? "readonly" : ""}`;
+    placeholder="${singleWord ? "Type the word" : "Type your sentence"}" ${locked ? "readonly" : ""}`;
   const input = singleWord
     ? `<input type="text" ${attributes} maxlength="40" value="${escapeHtml(draft.typed)}">`
     : `<textarea ${attributes} rows="2" maxlength="160">${escapeHtml(draft.typed)}</textarea>`;
   const picker = q.type === "own" ? `<fieldset class="food-picker"><legend class="sr-only">Choose a food</legend>${q.options.map((option, id) =>
     `<button class="food-pick" type="button" data-action="pick" data-id="${id}" aria-pressed="${id === draft.picked}" ${locked ? "disabled" : ""}>${foodImage(option)} ${option}</button>`
   ).join("")}</fieldset>` : "";
-  return `${picker}<label class="sr-only" for="writing">${singleWord ? "Food word" : "Your sentence"}</label>${input}`;
+  return `${picker}<label class="sr-only" for="writing">${singleWord ? "Word to spell" : "Your sentence"}</label>${input}`;
 }
 
 function hintText(q) {
@@ -320,7 +329,7 @@ function compareAnswer(q, draft) {
     return { correct: draft.tiles.map(id => q.tiles[id]).join(" ") === q.answer };
   }
   if (spellingTypes.includes(q.type)) {
-    if (!draft.typed.trim()) return { empty: "Type the name of the food first." };
+    if (!draft.typed.trim()) return { empty: "Type the word first." };
     return { correct: draft.typed.trim().toLowerCase().replace(/\s+/g, " ") === q.answer };
   }
   if (q.type === "own") {
@@ -410,7 +419,7 @@ function checkAnswer(event) {
   const messages = {
     mix: "Some letters are out of order. Tap a letter to move it back.",
     ask: "Try a different word order. A question starts with What.",
-    spell: "Almost! Look at the picture and try spelling it again.",
+    spell: "Almost! Look at the clue and try spelling it again.",
     listen: "Almost! Play the word again and try another spelling.",
     own: "Try a whole sentence with your chosen food and meal.",
     reply: `Try again. Start with “${q.pronoun} likes”.`,
@@ -493,7 +502,8 @@ function renderBank() {
     <section><h3>Taste words</h3><div class="bank-tastes">${tastes.map(taste => `<span>${taste}</span>`).join("")}</div>
       <p>Ice cream, cola and jam are sweet. Cheese is salty.</p>
     </section>
-    <section><h3>Meal sentences</h3>
+    <section><h3>Meal words and sentences</h3>
+      <p><strong>${meals.join(" · ")}</strong></p>
       <p>What food does Mia like for breakfast? <strong>She likes toast.</strong></p>
       <p>What food do you like for dinner? <strong>For dinner I like to eat pizza.</strong></p>
     </section>`;

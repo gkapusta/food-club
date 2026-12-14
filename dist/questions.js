@@ -22,15 +22,27 @@ const foods = Object.fromEntries([
 const foodWords = Object.keys(foods);
 const tasteWords = foodWords.filter(word => foods[word].taste);
 const mealWords = foodWords.filter(word => !foods[word].taste);
-const tastes = ["sweet", "sour", "salty", "bitter"];
+
+const vocabularyClues = {
+  sweet: { category: "taste", example: "lollipop", clue: "A sugary lollipop tastes like this." },
+  sour: { category: "taste", example: "lemon", clue: "This is the sharp taste of a lemon." },
+  salty: { category: "taste", example: "crisps", clue: "Crisps taste like this when you add salt." },
+  bitter: { category: "taste", example: "cocoa", clue: "Plain cocoa without sugar tastes like this." },
+  breakfast: { category: "meal", example: "cereal", clue: "The meal you eat in the morning." },
+  lunch: { category: "meal", example: "sandwiches", clue: "The meal you eat in the middle of the day." },
+  dinner: { category: "meal", example: "fish", clue: "The meal you usually eat in the evening." },
+};
+const tastes = Object.keys(vocabularyClues).filter(word => vocabularyClues[word].category === "taste");
+const meals = Object.keys(vocabularyClues).filter(word => vocabularyClues[word].category === "meal");
+const spellingWords = [...foodWords, ...tastes, ...meals];
 
 const modes = {
   mixed: { name: "Mixed test", count: 16 },
-  picture: { name: "Picture Quiz", count: 16, color: "peach", description: "Match each picture to its food word." },
-  mix: { name: "Mix the Letters", count: 16, color: "purple", description: "Tap letters in the right order." },
-  guess: { name: "Guess the Word", count: 16, color: "green", description: "Find the word one letter at a time." },
-  spell: { name: "Write the Word", count: 16, color: "blue", description: "Look at the picture and spell it." },
-  listen: { name: "Listen & Spell", count: foodWords.length, color: "mint", description: "Hear a food word and type it." },
+  picture: { name: "Picture Quiz", count: foodWords.length, color: "peach", description: "Match each picture to its food word." },
+  mix: { name: "Mix the Letters", count: spellingWords.length, color: "purple", description: "Tap letters in the right order." },
+  guess: { name: "Guess the Word", count: spellingWords.length, color: "green", description: "Find the word one letter at a time." },
+  spell: { name: "Write the Word", count: spellingWords.length, color: "blue", description: "Use the clue and spell the word." },
+  listen: { name: "Listen & Spell", count: spellingWords.length, color: "mint", description: "Hear a word and type it." },
   taste: { name: "Taste Test", count: 12, color: "pink", description: "Sweet, sour, salty or bitter?" },
   meal: { name: "Meal Talk", count: 9, color: "gold", description: "Ask and answer questions about meals." },
 };
@@ -117,10 +129,11 @@ function mealRound() {
 function mixedRound() {
   const snack = shuffle(tasteWords);
   const meal = shuffle(mealWords);
+  const [listeningWord, letterWord] = shuffle([shuffle(tastes)[0], shuffle(meals)[0]]);
   return [
     wordQuestion("picture", snack[0], [snack[2], snack[4]]),
     wordQuestion("mix", meal[0]),
-    wordQuestion("listen", meal[1]),
+    wordQuestion("listen", listeningWord),
     wordQuestion("guess", snack[1]),
     wordQuestion("taste", snack[5]),
     wordQuestion("picture", meal[2]),
@@ -131,7 +144,7 @@ function mixedRound() {
     wordQuestion("guess", snack[3]),
     mealQuestion("ask", menu[1]),
     wordQuestion("listen", snack[4]),
-    wordQuestion("mix", meal[4]),
+    wordQuestion("mix", letterWord),
     mealQuestion("reply", menu[2]),
     ownQuestion("dinner", ["pizza", "fish", "rice"]),
   ];
@@ -156,5 +169,6 @@ function makeRound(mode) {
   if (mode === "mixed") return mixedRound();
   if (mode === "meal") return mealRound();
   if (mode === "taste") return tasteRound();
-  return shuffle(foodWords).map(word => wordQuestion(mode, word));
+  const words = mode === "picture" ? foodWords : spellingWords;
+  return shuffle(words).map(word => wordQuestion(mode, word));
 }
